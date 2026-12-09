@@ -1,0 +1,34 @@
+# Maintainer: nichu42 <56028026+nichu42@users.noreply.github.com>
+pkgname=pocket-casts-desktop
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Pocket Casts webapp as a desktop app, with close and minimize to tray"
+arch=('x86_64' 'aarch64')
+url="https://github.com/FelicianoTech/pocket-casts-desktop-app"
+license=('MIT')
+depends=('electron')
+options=('!strip' '!emptydirs')
+provides=("pocket-casts-desktop-bin=${pkgver}" 'pocket-casts')
+conflicts=('pocket-casts-desktop-bin')
+source=("${pkgname}::git+file:///home/nichu42/Projects/pocket-casts-desktop-app#branch=packaging")
+sha256sums=('SKIP')
+
+package() {
+    install -d "${pkgdir}/usr/lib/${pkgname}/app"
+    cp -a "${srcdir}/${pkgname}"/{main.js,package.json,tray-icon.png,img} \
+        "${pkgdir}/usr/lib/${pkgname}/app/"
+
+    install -Dm755 "${srcdir}/${pkgname}/packaging/pocket-casts-desktop.sh" \
+        "${pkgdir}/usr/bin/${pkgname}"
+    install -Dm644 "${srcdir}/${pkgname}/packaging/pocket-casts.desktop" \
+        "${pkgdir}/usr/share/applications/pocket-casts.desktop"
+
+    for s in 16 24 32 48 64 128 256 512; do
+        install -Dm644 "${srcdir}/${pkgname}/packaging/icons/${s}.png" \
+            "${pkgdir}/usr/share/icons/hicolor/${s}x${s}/apps/pocket-casts.png"
+    done
+    install -Dm644 "${srcdir}/${pkgname}/packaging/icons/512.png" \
+        "${pkgdir}/usr/share/pixmaps/pocket-casts.png"
+    install -Dm644 "${srcdir}/${pkgname}/LICENSE" \
+        "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
