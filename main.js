@@ -9,7 +9,9 @@ const fs = require('fs');
 // a compositor-initiated minimize delivers no Electron event,
 // isMinimized() stays false while KWin reports minimized=true,
 // and setMinimizable(false) is ignored (verified on Electron 44
-// and 45.6.2, Plasma 6 Wayland). So "minimize to tray" can only
+// and 45.6.2, Plasma 6 Wayland; matches the official docs:
+// "On Wayland, 'minimized' is not currently a supported state"
+// and "On Linux the setter is a no-op"). So "minimize to tray" can only
 // work where the minimize event is delivered (X11, macOS,
 // Windows); on Wayland the option is shown disabled.
 const isWayland = process.platform === 'linux' &&
