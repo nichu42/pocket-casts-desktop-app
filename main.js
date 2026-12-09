@@ -149,6 +149,7 @@ app.on( "ready", () => {
         checked: userPrefs.get('closeToTray') === true,
         click: function(item){
           userPrefs.set('closeToTray', item.checked);
+          refreshTrayMenu();
         }
       },
       {
@@ -157,6 +158,7 @@ app.on( "ready", () => {
         checked: userPrefs.get('minimizeToTray') === true,
         click: function(item){
           userPrefs.set('minimizeToTray', item.checked);
+          refreshTrayMenu();
         }
       },
       {
@@ -206,11 +208,25 @@ app.on( "ready", () => {
   });
 
   mainWindow.on('minimize', (event) => {
-    if (userPrefs.get('minimizeToTray')) {
+    if (!isQuitting && userPrefs.get('minimizeToTray')) {
       event.preventDefault();
       mainWindow.hide();
     }
   });
+
+  // Wayland safety net: compositor-initiated minimizes (e.g. the titlebar
+  // button on Plasma 6) never deliver Electron's 'minimize' event
+  // (verified on Electron 39-44: KWin reports minimized=true while no
+  // event fires), so poll and hide. The event above stays as the instant
+  // path for platforms and programmatic minimizes that do deliver it.
+  setInterval(() => {
+    try {
+      if (!isQuitting && userPrefs.get('minimizeToTray') && mainWindow &&
+          !mainWindow.isDestroyed() && mainWindow.isMinimized() && mainWindow.isVisible()) {
+        mainWindow.hide();
+      }
+    } catch (e) { /* window gone; nothing to hide */ }
+  }, 500);
 
   mainWindow.on('show', refreshTrayMenu);
   mainWindow.on('hide', refreshTrayMenu);
