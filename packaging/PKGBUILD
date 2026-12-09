@@ -1,7 +1,7 @@
 # Maintainer: nichu42 <56028026+nichu42@users.noreply.github.com>
 pkgname=pocket-casts-desktop
 pkgver=0.14.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Pocket Casts webapp as a desktop app, with close and minimize to tray (bundled Electron 45)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/FelicianoTech/pocket-casts-desktop-app"
