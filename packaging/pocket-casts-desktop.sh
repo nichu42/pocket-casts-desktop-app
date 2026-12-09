@@ -12,10 +12,16 @@ export CHROME_DESKTOP="pocket-casts.desktop"
 
 _electron_bin="${ELECTRON_BIN:-}"
 if [[ -z "${_electron_bin}" ]]; then
-    _ver="$(for d in /usr/lib/electron[0-9]*; do
-        [[ -d "$d" ]] && basename "$d" | sed 's/^electron//'
-    done | sort -n | tail -1)"
-    _electron_bin="electron${_ver}"
+    if [[ -x "${_APPDIR}/electron/electron" ]]; then
+        # Bundled runtime (Electron 45).
+        _electron_bin="${_APPDIR}/electron/electron"
+    else
+        # System fallback (e.g. developer setups without the bundle).
+        _ver="$(for d in /usr/lib/electron[0-9]*; do
+            [[ -d "$d" ]] && basename "$d" | sed 's/^electron//'
+        done | sort -n | tail -1)"
+        _electron_bin="electron${_ver}"
+    fi
 fi
 
 cd "${_APPDIR}"
