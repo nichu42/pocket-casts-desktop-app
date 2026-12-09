@@ -2,6 +2,7 @@ const electron = require( "electron" );
 const path = require('path');
 const { shell, app, Tray, Menu, BrowserWindow } = electron;
 const HOMEPAGE = "https://play.pocketcasts.com/podcasts"
+const HOMEPAGE_ORIGIN = new URL(HOMEPAGE).origin;
 const fs = require('fs');
 
 // Inside Flatpak the desktop entry is tech.feliciano.pocket-casts.desktop
@@ -189,9 +190,9 @@ app.on( "ready", () => {
 	mainWindow.loadURL( HOMEPAGE );
 
 	mainWindow.webContents.on( "will-navigate", ( ev, url ) => {
-		parts = url.split( '/' );
-
-		if( parts[0] + "//" + parts[2] != HOMEPAGE ){
+		let origin = null;
+		try { origin = new URL(url).origin; } catch (e) { origin = null; }
+		if( origin !== HOMEPAGE_ORIGIN ){
 			ev.preventDefault();
 			shell.openExternal( url );
 		}
