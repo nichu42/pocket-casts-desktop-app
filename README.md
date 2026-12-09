@@ -13,6 +13,36 @@ You need to have a pre-existing Pocket Casts account (it's cheap and worth the m
 You can purchase Pocket Casts on their [official website](https://www.pocketcasts.com/).
 
 
+## About This Fork
+
+This fork of [FelicianoTech/pocket-casts-desktop-app](https://github.com/FelicianoTech/pocket-casts-desktop-app) adds Linux desktop / tray improvements and Arch Linux packaging on top of upstream `v0.14.0`:
+
+### App changes (`fix/tray` branch)
+- **Close & minimize to tray**: Adds persistent *Close to tray* (default on) and *Minimize to tray* (default off) checkboxes to the tray menu, plus a dynamic *Show* / *Hide* toggle and left-click on the tray icon to restore and focus the window.
+  - *Wayland note*: Wayland compositors do not report minimize events to Electron, so *Minimize to tray* is disabled on native Wayland sessions (it remains available on X11, XWayland when forced via `--ozone-platform=x11` / `ELECTRON_OZONE_PLATFORM_HINT=x11`, macOS, and Windows, and the saved preference is preserved).
+- **Restore on second instance**: Re-launching the app while it is hidden in the tray restores and focuses the running window.
+- **MPRIS media keys**: Drops global `MediaPlayPause` / `MediaPreviousTrack` / `MediaNextTrack` grabs so Chromium's built-in MPRIS handles media keys and desktop media widgets properly without holding keys while idle in the tray.
+- **Canonical URL & origin-based navigation**: Loads `https://pocketcasts.com/podcasts` directly and compares URL origins in `will-navigate` (only opening external `http`/`https` URLs in the system browser).
+- **Full-bleed tray icon & Flatpak desktop ID**: Replaces the padded tray icon with a full-bleed icon and sets `app.setDesktopName` from `FLATPAK_ID` when running inside Flatpak.
+
+### Arch Linux packaging (`packaging` branch)
+- Adds `packaging/PKGBUILD`, launcher script (`packaging/pocket-casts-desktop.sh`), desktop entry (`packaging/pocket-casts.desktop`), and hicolor icons (`packaging/icons/`).
+- Bundles official Electron `45.6.2` (`x86_64` and `aarch64`) with pinned SHA-256 checksums so no system `electron` package is required (`ELECTRON_BIN` still overrides the runtime if set).
+- Defaults `ELECTRON_OZONE_PLATFORM_HINT=auto` for native Wayland support.
+
+```bash
+# Build and install on Arch Linux
+git clone -b packaging https://github.com/nichu42/pocket-casts-desktop-app.git
+cd pocket-casts-desktop-app/packaging
+makepkg -si
+```
+
+### Branches
+- `trunk` — tracks upstream (`FelicianoTech/pocket-casts-desktop-app`).
+- `fix/tray` — upstreamable app changes (`main.js` and `tray-icon.png`).
+- `packaging` — `fix/tray` plus Arch Linux packaging assets and this fork documentation.
+
+
 ## Installation
 
 ### Flatpak Package - For Debian, Fedora, elementary OS, and more
