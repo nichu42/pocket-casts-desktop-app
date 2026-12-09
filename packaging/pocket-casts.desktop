@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Pocket Casts
+Comment=The Pocket Casts webapp, packaged for the Linux desktop
+GenericName=pocket-casts
+Exec=pocket-casts-desktop %U
+Icon=pocket-casts
+Type=Application
+Terminal=false
+StartupNotify=true
+StartupWMClass=pocket-casts
+Categories=Audio;AudioVideo;
