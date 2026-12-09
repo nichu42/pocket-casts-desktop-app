@@ -1,7 +1,7 @@
 const electron = require( "electron" );
 const path = require('path');
 const { shell, app, Tray, Menu, BrowserWindow } = electron;
-const HOMEPAGE = "https://play.pocketcasts.com/podcasts"
+const HOMEPAGE = "https://pocketcasts.com/podcasts"
 const HOMEPAGE_ORIGIN = new URL(HOMEPAGE).origin;
 const fs = require('fs');
 
@@ -170,7 +170,7 @@ app.on( "ready", () => {
         }
       },
       {
-        label: isWayland ? 'Minimize to tray (not supported on Wayland)' : 'Minimize to tray',
+        label: 'Minimize to tray',
         type: 'checkbox',
         enabled: !isWayland,
         checked: userPrefs.get('minimizeToTray') === true && !isWayland,
