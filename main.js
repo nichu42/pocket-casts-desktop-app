@@ -113,14 +113,19 @@ app.on( "ready", () => {
     mainWindow.webContents.executeJavaScript( "document.querySelector( '" + selector + "' ).click()");
   }
 
+  function showWindow() {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  }
+
   function toggleWindow() {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (mainWindow.isVisible()) {
       mainWindow.hide();
     } else {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.show();
-      mainWindow.focus();
+      showWindow();
     }
   }
 
@@ -168,7 +173,7 @@ app.on( "ready", () => {
         label: isWayland ? 'Minimize to tray (not supported on Wayland)' : 'Minimize to tray',
         type: 'checkbox',
         enabled: !isWayland,
-        checked: userPrefs.get('minimizeToTray') === true,
+        checked: userPrefs.get('minimizeToTray') === true && !isWayland,
         click: function(item){
           userPrefs.set('minimizeToTray', item.checked);
           refreshTrayMenu();
@@ -201,6 +206,9 @@ app.on( "ready", () => {
   appIcon.setToolTip('Pocket Casts');
   appIcon.setContextMenu(buildTrayMenu());
 
+  // Left-click restores the window; the menu above stays on right-click.
+  appIcon.on('click', showWindow);
+
 	mainWindow.setMenuBarVisibility( false );
 	mainWindow.loadURL( HOMEPAGE );
 
@@ -221,7 +229,7 @@ app.on( "ready", () => {
   });
 
   mainWindow.on('minimize', (event) => {
-    if (!isQuitting && userPrefs.get('minimizeToTray')) {
+    if (!isQuitting && !isWayland && userPrefs.get('minimizeToTray')) {
       event.preventDefault();
       mainWindow.hide();
     }
