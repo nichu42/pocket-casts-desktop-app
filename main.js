@@ -4,6 +4,13 @@ const { shell, app, Tray, Menu, BrowserWindow } = electron;
 const HOMEPAGE = "https://play.pocketcasts.com/podcasts"
 const fs = require('fs');
 
+// Inside Flatpak the desktop entry is tech.feliciano.pocket-casts.desktop
+// while the default app_id would be pocket-casts. Match the Flatpak id;
+// inert on every other packaging format where FLATPAK_ID is unset.
+if (process.env.FLATPAK_ID) {
+  app.setDesktopName(`${process.env.FLATPAK_ID}.desktop`);
+}
+
 let iconPath = path.join(__dirname, 'tray-icon.png');
 let mainWindow;
 let appIcon = null;
