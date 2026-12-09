@@ -1,6 +1,6 @@
 const electron = require( "electron" );
 const path = require('path');
-const { shell, app, Tray, Menu, BrowserWindow, globalShortcut } = electron;
+const { shell, app, Tray, Menu, BrowserWindow } = electron;
 const HOMEPAGE = "https://play.pocketcasts.com/podcasts"
 const fs = require('fs');
 
@@ -189,17 +189,6 @@ app.on( "ready", () => {
 			shell.openExternal( url );
 		}
 	});
-
-	// Register media controls
-	globalShortcut.register( 'MediaPlayPause', () => {
-		mainWindow.webContents.executeJavaScript( "document.querySelector( '.play_pause_button' ).click()");
-	});
-	globalShortcut.register( 'MediaPreviousTrack', () => {
-		mainWindow.webContents.executeJavaScript( "document.querySelector( '.skip_back_button' ).click()");
-	});
-	globalShortcut.register( 'MediaNextTrack', () => {
-		mainWindow.webContents.executeJavaScript( "document.querySelector( '.skip_forward_button' ).click()");
-  });
 
   mainWindow.on('close', (event) => {
     if (!isQuitting && userPrefs.get('closeToTray')) {
