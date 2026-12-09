@@ -25,4 +25,4 @@ if [[ -z "${_electron_bin}" ]]; then
 fi
 
 cd "${_APPDIR}"
-exec "${_electron_bin}" "$@" "${_RUNNAME}"
+exec "${_electron_bin}" "${_RUNNAME}" "$@"

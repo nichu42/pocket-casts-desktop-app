@@ -6,18 +6,17 @@ pkgdesc="Pocket Casts webapp as a desktop app, with close and minimize to tray (
 arch=('x86_64' 'aarch64')
 url="https://github.com/FelicianoTech/pocket-casts-desktop-app"
 license=('MIT')
-# Runtime libs for the bundled Electron (mirrors Arch's electron44 set);
+# Runtime libs for the bundled prebuilt Electron binary;
 # no 'electron' package needed since the runtime ships inside.
-depends=('c-ares' 'gtk3' 'libevent' 'libffi' 'libpulse' 'nss' 'zlib'
-         'fontconfig' 'brotli' 'libjpeg-turbo' 'flac' 'libdrm' 'libxml2'
-         'minizip' 'opus' 'libxslt' 'harfbuzz' 'freetype2')
+depends=('alsa-lib' 'gtk3' 'libdrm' 'libpulse' 'mesa' 'nss')
+makedepends=('git')
 optdepends=('kde-cli-tools: file deletion support (kioclient)'
             'pipewire: WebRTC desktop sharing under Wayland')
 options=('!strip' '!emptydirs')
 provides=("pocket-casts-desktop-bin=${pkgver}" 'pocket-casts')
-conflicts=('pocket-casts-desktop-bin')
+conflicts=('pocket-casts-desktop-bin' 'pocket-casts')
 _electron_ver=45.6.2
-source=("${pkgname}::git+file:///home/nichu42/Projects/pocket-casts-desktop-app#branch=packaging")
+source=("${pkgname}::git+https://github.com/nichu42/pocket-casts-desktop-app.git#branch=packaging")
 source_x86_64=("https://github.com/electron/electron/releases/download/v${_electron_ver}/electron-v${_electron_ver}-linux-x64.zip")
 source_aarch64=("https://github.com/electron/electron/releases/download/v${_electron_ver}/electron-v${_electron_ver}-linux-arm64.zip")
 sha256sums=('SKIP')
@@ -27,8 +26,11 @@ noextract=("electron-v${_electron_ver}-linux-x64.zip"
            "electron-v${_electron_ver}-linux-arm64.zip")
 
 prepare() {
+    local _arch=x64
+    [[ "${CARCH}" == "aarch64" ]] && _arch=arm64
+    rm -rf "${srcdir}/electron-dist"
     mkdir -p "${srcdir}/electron-dist"
-    bsdtar -xf "${srcdir}"/electron-v${_electron_ver}-linux-*.zip -C "${srcdir}/electron-dist"
+    bsdtar -xf "${srcdir}/electron-v${_electron_ver}-linux-${_arch}.zip" -C "${srcdir}/electron-dist"
 }
 
 package() {
@@ -38,7 +40,6 @@ package() {
 
     install -d "${pkgdir}/usr/lib/${pkgname}/electron"
     cp -a "${srcdir}"/electron-dist/* "${pkgdir}/usr/lib/${pkgname}/electron/"
-    chmod 4755 "${pkgdir}/usr/lib/${pkgname}/electron/chrome-sandbox"
 
     install -Dm755 "${srcdir}/${pkgname}/packaging/pocket-casts-desktop.sh" \
         "${pkgdir}/usr/bin/${pkgname}"

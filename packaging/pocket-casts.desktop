@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Pocket Casts
 Comment=The Pocket Casts webapp, packaged for the Linux desktop
-GenericName=pocket-casts
-Exec=pocket-casts-desktop %U
+GenericName=Podcast Player
+Exec=pocket-casts-desktop
 Icon=pocket-casts
 Type=Application
 Terminal=false
