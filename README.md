@@ -17,6 +17,7 @@ Built on top of upstream `v0.14.0`:
 - **MPRIS media keys**: Removes global `MediaPlayPause` / `MediaPreviousTrack` / `MediaNextTrack` grabs so Chromium's built-in MPRIS handles media keys and desktop media widgets without stealing keys while idle in the tray.
 - **Canonical URL & origin-based navigation**: Loads `https://pocketcasts.com/podcasts` directly and compares URL origins in `will-navigate`, opening only external `http`/`https` links in the system browser.
 - **Full-bleed tray icon & Flatpak desktop ID**: Uses a full-bleed tray icon and sets `app.setDesktopName` from `FLATPAK_ID` when running inside Flatpak.
+- **Electron 45.6.2 & desktop metadata**: Bumps Electron to `^45.6.2` in `package.json` and sets `GenericName=Podcast Player` for `.deb` and `.rpm` packages.
 
 ### Arch Linux packaging (`packaging` branch)
 - Adds `packaging/PKGBUILD`, launcher script (`packaging/pocket-casts-desktop.sh`), desktop entry (`packaging/pocket-casts.desktop`), and hicolor icons (`packaging/icons/`).
@@ -33,9 +34,22 @@ cd pocket-casts-desktop-app/packaging
 makepkg -si
 ```
 
-### Other Linux distributions (upstream)
+### Debian / Ubuntu (`.deb`), Fedora / RHEL (`.rpm`), or `.zip` (build from this fork)
 
-Prebuilt Flatpak, Snap, and `.deb` packages are published by the upstream project:
+You can build `.deb`, `.rpm`, and `.zip` packages directly from this fork with Electron Forge (requires Node.js, plus `dpkg`/`fakeroot` for `.deb` and `rpm` for `.rpm`):
+
+```bash
+git clone -b fix/tray https://github.com/nichu42/pocket-casts-desktop-app.git
+cd pocket-casts-desktop-app
+npm ci
+npx electron-forge make
+```
+
+Built packages are written to `out/make/`.
+
+### Prebuilt Flatpak / Snap / `.deb` (upstream)
+
+Prebuilt Flatpak, Snap, and `.deb` releases are published by the upstream project (they will not include this fork's changes until merged upstream):
 - [Upstream repository & GitHub Releases](https://github.com/FelicianoTech/pocket-casts-desktop-app/releases)
 - [Flathub (`tech.feliciano.pocket-casts`)](https://flathub.org/apps/details/tech.feliciano.pocket-casts)
 
