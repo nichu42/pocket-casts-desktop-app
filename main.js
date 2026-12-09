@@ -14,7 +14,11 @@ const fs = require('fs');
 // and "On Linux the setter is a no-op"). So "minimize to tray" can only
 // work where the minimize event is delivered (X11, macOS,
 // Windows); on Wayland the option is shown disabled.
-const isWayland = process.platform === 'linux' &&
+const ozonePlatform = process.argv.find(a => a.startsWith('--ozone-platform='))?.split('=')[1];
+const ozoneHint = process.argv.find(a => a.startsWith('--ozone-platform-hint='))?.split('=')[1]
+    || process.env.ELECTRON_OZONE_PLATFORM_HINT;
+const forcedX11 = ozonePlatform === 'x11' || (!ozonePlatform && ozoneHint === 'x11');
+const isWayland = process.platform === 'linux' && !forcedX11 &&
     (!!process.env.WAYLAND_DISPLAY || process.env.XDG_SESSION_TYPE === 'wayland');
 
 // Inside Flatpak the desktop entry is tech.feliciano.pocket-casts.desktop
@@ -53,7 +57,11 @@ class Store {
 
 function parseDataFile(filePath, defaults) {
   try {
-      return JSON.parse(fs.readFileSync(filePath));
+      const parsed = JSON.parse(fs.readFileSync(filePath));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+      }
+      return defaults;
   } catch (error) {
       return defaults;
   }
@@ -68,12 +76,15 @@ function getValidatedWindowDimension(dimen) {
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) { app.quit(); }
 
-app.on('second-instance', () => {
+function showWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
   mainWindow.focus();
-});
+}
+
+app.on('second-instance', showWindow);
+app.on('activate', showWindow);
 
 app.on('before-quit', () => {
   isQuitting = true;
@@ -110,14 +121,9 @@ app.on( "ready", () => {
 
   function tap(selector) {
     if (!mainWindow || mainWindow.isDestroyed()) return;
-    mainWindow.webContents.executeJavaScript( "document.querySelector( '" + selector + "' ).click()");
-  }
-
-  function showWindow() {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
+    mainWindow.webContents
+      .executeJavaScript(`document.querySelector(${JSON.stringify(selector)})?.click()`)
+      .catch(() => {});
   }
 
   function toggleWindow() {
@@ -213,11 +219,13 @@ app.on( "ready", () => {
 	mainWindow.loadURL( HOMEPAGE );
 
 	mainWindow.webContents.on( "will-navigate", ( ev, url ) => {
-		let origin = null;
-		try { origin = new URL(url).origin; } catch (e) { origin = null; }
-		if( origin !== HOMEPAGE_ORIGIN ){
+		let parsed = null;
+		try { parsed = new URL(url); } catch (e) { parsed = null; }
+		if( !parsed || parsed.origin !== HOMEPAGE_ORIGIN ){
 			ev.preventDefault();
-			shell.openExternal( url );
+			if( parsed && (parsed.protocol === 'https:' || parsed.protocol === 'http:') ){
+				shell.openExternal( url );
+			}
 		}
 	});
 
